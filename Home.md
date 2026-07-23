@@ -1,5 +1,9 @@
-Some small pointers / examples to help use TPS:
+Some small pointers / examples to help use and understand TPS:
 
 - [[Routing diagnostic traffic to a debug-only TPS]]
-- [[Real‐world usage]]
+- [[How challenge tokens work]]
 - [[Customize UI]]
+
+See also some examples of TPS in the real world: [[Real‐world usage]] details
+how and where we've put TPS up to save sites from the flood of bots that were
+preventing regular people from visiting the sites.
