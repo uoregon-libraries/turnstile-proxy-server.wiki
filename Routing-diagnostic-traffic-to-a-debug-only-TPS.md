@@ -1,6 +1,6 @@
 Sometimes you need to reproduce a problem against a TPS that is built or
-configured differently from production -- extra logging, a different
-`CHALLENGE_MODE`, a patched binary, a tweaked token budget -- without exposing
+configured differently from production -- extra logging, a patched binary, a
+tweaked token budget or lifetime -- without exposing
 that instance to the public or disturbing real traffic. The trick is to run a
 second "debug" TPS on its own port and let your front proxy send only *your*
 requests to it, keyed on a cookie that only you set.
