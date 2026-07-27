@@ -4,14 +4,45 @@ you need to provide a better UI, you can do so with custom templates.
 You can choose to set up a `TEMPLATE_PATH` to point to wherever you want to
 store these templates, or just stick with the default: `/var/local/tps/templates`.
 
-Within your template path, a subdirectory is expected to be a hostname,
-excluding port, for a site that TPS sits in front of. e.g., you'd start with
-`<template path>/localhost/` when doing development.
+### One Pair of Templates
 
-For the simplest case, just copy and adapt the `*.go.html` files in
-`internal/templates`. So you'd have `.../localhost/challenge.go.html` for the
-challenge page and `.../localhost/failed.go.html` for the failure page. TPS
-will use your custom templates for any requests the browser makes to localhost.
+Copy the `*.go.html` files from `internal/templates` to the top of your
+template path, adapt them, and you're done:
+
+```
+/var/local/tps/templates/challenge.go.html
+/var/local/tps/templates/failed.go.html
+```
+
+Those two replace TPS's built-in pages for every request TPS handles, whatever
+the host or path. That's all most sites ever need.
+
+### Per-Host and Per-Path Templates
+
+If one site behind TPS needs its own look, or one URL deserves its own
+explanation, add subdirectories. A directory directly under your template path
+is a hostname, and directories under that match the URL path:
+
+```
+/var/local/tps/templates/challenge.go.html                            <- everything
+/var/local/tps/templates/front.x.edu/challenge.go.html                <- one site
+/var/local/tps/templates/front.x.edu/collections/bread/challenge.go.html   <- one section
+```
+
+TPS picks the most specific template it can find, then falls back: the deepest
+matching path, then the hostname, then your top-level pair, then the built-in
+page. You can mix and match — a site-specific challenge page with the shared
+failure page is fine, since each is looked up on its own.
+
+**Note**: _the hostname directory is matched against the `Host` header, which
+means the **public** hostname, and it includes the port if the browser used
+one. If TPS is listening to `front.x.edu` and proxying to `backend.x.edu`, the
+directory is `front.x.edu`, never `backend.x.edu`. In development against
+`http://localhost:8080/`, it's `localhost:8080`._
+
+The path directories match whole URL segments, and a match covers everything
+below it: `collections/bread/` serves `/collections/bread` and
+`/collections/bread/search?q=rye` alike.
 
 ### The `<challenge-form>` Placeholder
 
@@ -65,23 +96,6 @@ for the Turnstile script, the form (posting `request_id` and the
 `cf-turnstile-response` the widget produces to `{{.PostAction}}`), and the
 `navigator.sendBeacon('/.tps/beacon')` call. Copying the current core template
 and stripping the placeholder is the easy way to see what that involves.
-
-**Note**: _the hostname is the **public** hostname, not the internal hostname.
-If TPS is listening to `front.x.edu` and proxying to `backend.x.edu`, the
-template hostname directory is `front.x.edu`, never `backend.x.edu`._
-
-### Matching URL Paths
-
-Under the hostname directory, you can have subdirectories to match specific
-paths in a URL. TPS will match the most specific path it can when looking for
-custom templates.
-
-So if TPS is protecting everything under `https://front.x/collections/<name>/search`
-you could have `<template path>/front.x/challenge.go.html` as your catch-all
-challenge, and then individually themed challenges under `<template
-path>/front.x/collections/breadmaking/challenge.go.html` for your "Breadmaking"
-collection's custom challenge. You can go as deep as you like for the path
-names.
 
 ### Updating Templates
 
